@@ -1,0 +1,21 @@
+appId: com.example.checkmate-nightshift
+productName: Checkmate Night Shift
+artifactName: "Checkmate Night Shift Setup ${version}.exe"
+files:
+  - dist/**
+  - electron/**
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  license: build/license.txt
+  include: build/installer.nsh
+  unicode: true
