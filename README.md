@@ -56,7 +56,7 @@ The installer is generated in `dist/`.
 
 ## Safety Note
 
-The reset, OOBE, Hard Mode, notification, and self-removal features are game simulations or normal app-uninstall behavior. They do not delete user data, reset Windows, or wipe disks.
+The reset, OOBE, Hard Mode, notification, and self-removal features are game simulations or normal app-uninstall behavior.
 
 
 GLHV!!! and be careful out there!!!
