@@ -7,7 +7,7 @@ A horror-themed PC chess game built with React, Electron, and SWI-Prolog. Progre
 Download the latest Windows installer from the [GitHub Releases](../../releases) page.
 
 ## Features
-
+ONE TIME ONLY PLAY!!!!!
 - Three difficulty levels: Easy, Medium, and Hard
 - Three-life campaign system
 - Full chess rules and move suggestions
@@ -17,7 +17,7 @@ Download the latest Windows installer from the [GitHub Releases](../../releases)
 - Random visual glitches and silhouette scares
 - Shift countdown and power meter
 - Windows-native notifications
-- Fake Windows reset and OOBE prank sequences
+- Windows reset and OOBE if loses on hard mode
 - Hard Mode kiosk locking and saved-progress recovery
 - Creepy NSIS installation and first-launch setup wizard
 
@@ -57,3 +57,6 @@ The installer is generated in `dist/`.
 ## Safety Note
 
 The reset, OOBE, Hard Mode, notification, and self-removal features are game simulations or normal app-uninstall behavior. They do not delete user data, reset Windows, or wipe disks.
+
+
+GLHV!!! and be careful out there!!!
