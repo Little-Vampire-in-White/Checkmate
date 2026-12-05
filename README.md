@@ -1,16 +1,59 @@
-# React + Vite
+# Checkmate Night Shift
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A horror-themed PC chess game built with React, Electron, and SWI-Prolog. Progress through Easy, Medium, and Hard modes while surviving with three lives, eerie glitches, synthetic ambience, native Windows notifications, fake reset screens, and a retro security-camera interface.
 
-Currently, two official plugins are available:
+## Download
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Download the latest Windows installer from the [GitHub Releases](../../releases) page.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Three difficulty levels: Easy, Medium, and Hard
+- Three-life campaign system
+- Full chess rules and move suggestions
+- SWI-Prolog integration
+- Retro surveillance-camera and horror-inspired interface
+- Synthesized ambience and victory sound effects
+- Random visual glitches and silhouette scares
+- Shift countdown and power meter
+- Windows-native notifications
+- Fake Windows reset and OOBE prank sequences
+- Hard Mode kiosk locking and saved-progress recovery
+- Creepy NSIS installation and first-launch setup wizard
 
-## Expanding the ESLint configuration
+## Development
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Requirements
+
+- Node.js
+- npm
+- SWI-Prolog for the Prolog thinking bridge
+
+### Run locally
+
+```bash
+npm install
+npm run electron:dev
+```
+
+### Build a Windows installer
+
+```bash
+npm run package
+```
+
+The installer is generated in `dist/`.
+
+## Tech Stack
+
+- React
+- Vite
+- Electron
+- chess.js
+- SWI-Prolog
+- electron-builder
+- Web Audio API
+
+## Safety Note
+
+The reset, OOBE, Hard Mode, notification, and self-removal features are game simulations or normal app-uninstall behavior. They do not delete user data, reset Windows, or wipe disks.
