@@ -1,6 +1,6 @@
 # Checkmate Night Shift
 
-A horror-themed PC chess game built with React, Electron, and SWI-Prolog. Progress through Easy, Medium, and Hard modes while surviving with three lives, eerie glitches, synthetic ambience, native Windows notifications, fake reset screens, and a retro security-camera interface.
+A horror-themed PC chess game built with React, Electron, and SWI-Prolog. Progress through Easy, Medium, and Hard modes while surviving with three lives, eerie glitches, synthetic ambience, native Windows notifications, reset screens, and a retro security-camera interface.
 
 ## Download
 
