@@ -162,6 +162,7 @@ export default function App() {
         if (playerMove.isCheckmate()) {
           setGame(playerMove)
           setVictory(true)
+          setMediumChoice(level === 1)
           setMessage('YOU SURVIVED // NIGHT WON')
           playVictoryChime()
           window.electronAPI?.showWindowsMessage('Shift Complete', 'Congratulations. You survived the night.')
@@ -495,9 +496,9 @@ export default function App() {
                 <div className="victory-stars">{uninstalling ? 'REMOVING THIS TERMINAL...' : '★ ★ ★'}</div>
                 {mediumChoice ? (
                   <div className="medium-choice">
-                    <p>READY FOR THE FINAL NIGHT?</p>
+                    <p>CONTINUE OR FINISH THE SHIFT?</p>
                     <button className="action-button" onClick={() => startNight(2)}>CONTINUE TO HARD</button>
-                    <button className="action-button" onClick={finishCampaign}>FINISH SHIFT</button>
+                    <button className="action-button" onClick={finishCampaign}>FINISH</button>
                   </div>
                 ) : (
                   <button className="action-button victory-button" onClick={continueCampaign} disabled={uninstalling}>{uninstalling ? 'PLEASE WAIT' : level === 0 ? 'BEGIN MEDIUM' : 'REMOVE TERMINAL'}</button>
