@@ -710,3 +710,21 @@ button.ambience-toggle:hover { background: #30372e; color: var(--amber); }
   text-shadow: 6px 6px 0 #3a2424, 0 0 30px rgba(154,75,67,.7);
 }
 .game-over-overlay p { color: #a9a39a; letter-spacing: 2px; }
+
+.medium-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.medium-choice p {
+  margin: 8px 0 4px;
+  color: var(--amber);
+  letter-spacing: 5px;
+}
+.medium-choice .action-button {
+  margin: 4px 0;
+  width: 260px;
+  justify-content: center;
+  text-align: center;
+}

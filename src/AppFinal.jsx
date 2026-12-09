@@ -29,6 +29,7 @@ export default function App() {
   const [suggestedMoves, setSuggestedMoves] = useState([])
   const [message, setMessage] = useState(initialSave?.message || 'CHOOSE A NIGHT')
   const [victory, setVictory] = useState(false)
+  const [mediumChoice, setMediumChoice] = useState(false)
   const [retryState, setRetryState] = useState(null)
   const [thinking, setThinking] = useState(false)
   const [uninstalling, setUninstalling] = useState(false)
@@ -77,6 +78,7 @@ export default function App() {
     setSelected(null)
     setSuggestedMoves([])
     setVictory(false)
+    setMediumChoice(false)
     setRetryState(null)
     setThinking(false)
     setUninstalling(false)
@@ -231,16 +233,27 @@ export default function App() {
     }, 6500)
   }
 
+  function finishCampaign() {
+    window.electronAPI?.unlockHardMode()
+    setVictory(false)
+    setMediumChoice(false)
+    setScreen('menu')
+    setLevel(0)
+    setLives(3)
+    setGame(new Chess())
+    setMessage('MEDIUM NIGHT SURVIVED // SHIFT ENDED')
+  }
+
   function continueCampaign() {
     if (level < LEVELS.length - 1) startNight(level + 1)
     else beginHardVictoryRemoval()
   }
 
   useEffect(() => {
-    if (!victory) return undefined
+    if (!victory || mediumChoice) return undefined
     const timer = window.setTimeout(() => {
-      if (level < LEVELS.length - 1) startNight(level + 1)
-      else beginHardVictoryRemoval()
+      if (level === 0) startNight(1)
+      else if (level === 2) beginHardVictoryRemoval()
     }, 5500)
     return () => window.clearTimeout(timer)
   }, [victory, level]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -480,7 +493,15 @@ export default function App() {
                 <p className="victory-kicker">{level === 2 ? 'FINAL NIGHT SURVIVED' : `NIGHT ${level + 1} SURVIVED`}</p>
                 <h2 style={{ fontFamily: 'Anton, sans-serif' }}>{uninstalling ? 'CONGRATULATIONS' : 'SHIFT COMPLETE'}</h2>
                 <div className="victory-stars">{uninstalling ? 'REMOVING THIS TERMINAL...' : '★ ★ ★'}</div>
-                <button className="action-button victory-button" onClick={continueCampaign} disabled={uninstalling}>{uninstalling ? 'PLEASE WAIT' : level < 2 ? `BEGIN ${LEVELS[level + 1].name}` : 'REMOVE TERMINAL'}</button>
+                {mediumChoice ? (
+                  <div className="medium-choice">
+                    <p>READY FOR THE FINAL NIGHT?</p>
+                    <button className="action-button" onClick={() => startNight(2)}>CONTINUE TO HARD</button>
+                    <button className="action-button" onClick={finishCampaign}>FINISH SHIFT</button>
+                  </div>
+                ) : (
+                  <button className="action-button victory-button" onClick={continueCampaign} disabled={uninstalling}>{uninstalling ? 'PLEASE WAIT' : level === 0 ? 'BEGIN MEDIUM' : 'REMOVE TERMINAL'}</button>
+                )}
               </div>
             </div>
           ) : null}
