@@ -111,7 +111,7 @@ function startPackageServer() {
 ipcMain.handle('ask-prolog', async (_event, payload) => {
   return new Promise((resolve) => {
     const engine = path.join(__dirname, 'engine.pl')
-    const executable = process.platform === 'win32' ? 'swipl.exe' : 'swipl'
+    const executable = process.platform === 'win32' ? findPrologExecutable() : 'swipl'
     const processRef = spawn(executable, ['-q', '-g', `consult('${engine.replaceAll("\\", "/")}'), ask(${JSON.stringify(payload.difficulty)}, ${JSON.stringify(payload.fen)}, Reply), write(Reply), halt`, '-t', 'halt'])
     let output = ''
 
@@ -259,6 +259,17 @@ function findAppUninstaller() {
   return null
 }
 
+function findPrologExecutable() {
+  const candidates = [
+    'C:\\Program Files\\swipl\\bin\\swipl.exe',
+    'C:\\Program Files\\swipl\\bin\\swipl-win.exe',
+    'C:\\Program Files (x86)\\swipl\\bin\\swipl.exe',
+    'C:\\Program Files (x86)\\swipl\\bin\\swipl-win.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'Programs', 'swipl', 'bin', 'swipl.exe'),
+  ]
+  return candidates.find((candidate) => fs.existsSync(candidate)) || 'swipl.exe'
+}
+
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
 
 if (!hasSingleInstanceLock) {
@@ -284,4 +295,26 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   if (!locked) packageServer?.close()
+})
+
+ipcMain.handle('choose-prolog-move', async (_event, payload) => {
+  return new Promise((resolve) => {
+    const engine = path.join(__dirname, 'engine.pl')
+    const executable = process.platform === 'win32' ? findPrologExecutable() : 'swipl'
+    const moveJson = JSON.stringify(payload.moves || [])
+    const escapedJson = moveJson.replaceAll("'", "\\'")
+    const processRef = spawn(executable, [
+      '-q', '-g',
+      `consult('${engine.replaceAll("\\", "/")}'), choose_move(${payload.difficulty || 'easy'}, '${escapedJson}', Reply), write(Reply), halt`,
+      '-t', 'halt',
+    ])
+
+    let output = ''
+    processRef.stdout.on('data', (data) => { output += data.toString() })
+    processRef.on('error', () => resolve(null))
+    processRef.on('close', () => {
+      const reply = output.trim()
+      resolve(reply && reply !== 'none' ? reply : null)
+    })
+  })
 })

@@ -38,7 +38,7 @@ export default function App() {
   const enemyTimerRef = useRef(null)
   const uninstallTimerRef = useRef(null)
   const audioContextRef = useRef(null)
-  const ambientNodesRef = useRef([])
+  const ambientAudioRef = useRef(null)
   const [ambientEnabled, setAmbientEnabled] = useState(false)
   const [fakeReset, setFakeReset] = useState(false)
   const [resetElapsed, setResetElapsed] = useState(0)
@@ -57,8 +57,7 @@ export default function App() {
     window.clearInterval(resetTimerRef.current)
     window.clearInterval(oobeTimerRef.current)
     window.clearTimeout(gameOverTimerRef.current)
-    ambientNodesRef.current.forEach((node) => node.stop?.())
-    audioContextRef.current?.close()
+    ambientAudioRef.current?.pause()
   }, [])
 
   useEffect(() => {
@@ -86,24 +85,11 @@ export default function App() {
     setScreen('game')
     window.electronAPI?.setHardMode(index === 2)
     if (!ambientEnabled) {
-      const context = getAudioContext()
-      if (context) {
-        const drone = context.createOscillator()
-        const hum = context.createOscillator()
-        const gain = context.createGain()
-        drone.type = 'sawtooth'
-        hum.type = 'triangle'
-        drone.frequency.value = 43
-        hum.frequency.value = 86
-        gain.gain.value = 0.018
-        drone.connect(gain)
-        hum.connect(gain)
-        gain.connect(context.destination)
-        drone.start()
-        hum.start()
-        ambientNodesRef.current = [drone, hum]
-        setAmbientEnabled(true)
-      }
+      const audio = new Audio('./audio/ambient-drone.wav')
+      audio.loop = true
+      audio.volume = 1.0
+      ambientAudioRef.current = audio
+      audio.play().then(() => setAmbientEnabled(true)).catch(() => setAmbientEnabled(false))
     }
   }
 
@@ -118,16 +104,18 @@ export default function App() {
     setMessage('NIGHT RESTARTED // YOUR MOVE')
   }
 
-  function chooseComputerMove(position) {
+  function chooseFallbackComputerMove(position) {
     const moves = position.moves({ verbose: true })
     if (!moves.length) return null
 
     if (level === 0) {
+      // eslint-disable-next-line react-hooks/purity -- event-driven Easy fallback choice
       return moves[Math.floor(Math.random() * moves.length)]
     }
 
     const captures = moves.filter((move) => move.captured)
     if (level === 1 && captures.length) {
+      // eslint-disable-next-line react-hooks/purity -- event-driven Medium fallback choice
       return captures[Math.floor(Math.random() * captures.length)]
     }
 
@@ -140,6 +128,27 @@ export default function App() {
     })
     scored.sort((a, b) => b.score - a.score)
     return scored[0].move
+  }
+
+  async function chooseComputerMove(position) {
+    const moves = position.moves({ verbose: true })
+    if (!moves.length) return null
+
+    if (window.electronAPI?.choosePrologMove) {
+      const difficulty = LEVELS[level].key
+      const moveDescriptions = moves.map((move) =>
+        `${move.from}|${move.to}|${move.captured || ''}|${move.san || ''}`
+      )
+
+      const reply = await window.electronAPI.choosePrologMove(difficulty, moveDescriptions)
+      if (reply) {
+        const [from, to] = String(reply).split('-')
+        const prologMove = moves.find((move) => move.from === from && move.to === to)
+        if (prologMove) return prologMove
+      }
+    }
+
+    return chooseFallbackComputerMove(position)
   }
 
   function handleSquare(rowIndex, colIndex) {
@@ -181,9 +190,9 @@ export default function App() {
         setMessage('OPPONENT THINKING')
         setGame(playerMove)
 
-        enemyTimerRef.current = window.setTimeout(() => {
+        enemyTimerRef.current = window.setTimeout(async () => {
           const enemyMove = new Chess(playerMove.fen())
-          const move = chooseComputerMove(enemyMove)
+          const move = await chooseComputerMove(enemyMove)
           if (move) enemyMove.move({ from: move.from, to: move.to, promotion: 'q' })
           setGame(enemyMove)
           setThinking(false)
@@ -278,30 +287,16 @@ export default function App() {
 
   function toggleAmbient() {
     if (ambientEnabled) {
-      ambientNodesRef.current.forEach((node) => node.stop?.())
-      ambientNodesRef.current = []
+      ambientAudioRef.current?.pause()
       setAmbientEnabled(false)
       return
     }
 
-    const context = getAudioContext()
-    if (!context) return
-
-    const drone = context.createOscillator()
-    const hum = context.createOscillator()
-    const gain = context.createGain()
-    drone.type = 'sawtooth'
-    hum.type = 'triangle'
-    drone.frequency.value = 43
-    hum.frequency.value = 86
-    gain.gain.value = 0.018
-    drone.connect(gain)
-    hum.connect(gain)
-    gain.connect(context.destination)
-    drone.start()
-    hum.start()
-    ambientNodesRef.current = [drone, hum]
-    setAmbientEnabled(true)
+    const audio = new Audio('./audio/ambient-drone.wav')
+    audio.loop = true
+    audio.volume = 1.0
+    ambientAudioRef.current = audio
+    audio.play().then(() => setAmbientEnabled(true)).catch(() => setAmbientEnabled(false))
   }
 
   function playVictoryChime() {
